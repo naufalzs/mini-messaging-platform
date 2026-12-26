@@ -1,6 +1,12 @@
 'use client';
 
-import { MESSAGE_MAX_LENGTH, PHONE_HINT, PHONE_PATTERN, type MessageDto } from '@messaging/shared';
+import {
+  MESSAGE_MAX_LENGTH,
+  PHONE_HINT,
+  PHONE_PATTERN,
+  SAME_NUMBER_HINT,
+  type MessageDto,
+} from '@messaging/shared';
 import { Loader2Icon } from 'lucide-react';
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
@@ -61,6 +67,7 @@ function NewMessageForm({
     const next: FieldErrors = {};
     if (!PHONE_PATTERN.test(input.sender)) next.sender = PHONE_HINT;
     if (!PHONE_PATTERN.test(input.receiver)) next.receiver = PHONE_HINT;
+    else if (input.receiver === input.sender) next.receiver = SAME_NUMBER_HINT;
     if (!input.message) next.message = 'Write a message first';
     setErrors(next);
     setSubmitError(null);
