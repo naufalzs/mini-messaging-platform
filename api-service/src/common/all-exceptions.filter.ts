@@ -34,23 +34,23 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const body: ApiErrorBody = {
       statusCode,
       error: STATUS_CODES[statusCode] ?? 'Error',
-      message: this.messageOf(exception),
+      ...this.describe(exception),
       path: request.url,
       timestamp: new Date().toISOString(),
     };
     response.status(statusCode).json(body);
   }
 
-  private messageOf(exception: unknown): string | string[] {
-    if (!(exception instanceof HttpException)) return 'Internal server error';
+  private describe(exception: unknown): Pick<ApiErrorBody, 'message' | 'details'> {
+    if (!(exception instanceof HttpException)) return { message: 'Internal server error' };
     const payload = exception.getResponse();
-    if (typeof payload === 'string') return payload;
+    if (typeof payload === 'string') return { message: payload };
     if (
       'message' in payload &&
       (typeof payload.message === 'string' || Array.isArray(payload.message))
     ) {
-      return payload.message;
+      return { message: payload.message };
     }
-    return exception.message;
+    return { message: exception.message, details: payload };
   }
 }
