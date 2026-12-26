@@ -1,4 +1,4 @@
-.PHONY: help install build typecheck lint format format-check check clean up down reset ps logs db-generate db-migrate db-migrate-create db-deploy db-status db-studio db-format api-dev worker-dev fe-dev stack stack-down
+.PHONY: help install build typecheck lint format format-check check clean up down reset ps logs db-generate db-migrate db-migrate-create db-deploy db-status db-studio db-format api-dev worker-dev fe-dev stack stack-down ci
 
 help:
 	@echo "make install       install all workspace dependencies"
@@ -8,6 +8,7 @@ help:
 	@echo "make format        format with prettier"
 	@echo "make format-check  check formatting"
 	@echo "make check         format-check + lint + typecheck"
+	@echo "make ci            exactly what GitHub Actions runs"
 	@echo "make clean         remove build output"
 	@echo "make up            start postgres + rabbitmq and wait until healthy"
 	@echo "make down          stop containers, keep data"
@@ -103,3 +104,8 @@ stack:
 
 stack-down:
 	docker compose down
+
+ci:
+	npm run format:check
+	npm run lint
+	npm run typecheck
