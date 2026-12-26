@@ -1,4 +1,4 @@
-.PHONY: help install build typecheck lint format format-check check clean up down reset ps logs db-generate db-migrate db-migrate-create db-deploy db-status db-studio db-format api-dev worker-dev
+.PHONY: help install build typecheck lint format format-check check clean up down reset ps logs db-generate db-migrate db-migrate-create db-deploy db-status db-studio db-format api-dev worker-dev fe-dev
 
 help:
 	@echo "make install       install all workspace dependencies"
@@ -23,6 +23,7 @@ help:
 	@echo "make db-format     format schema.prisma"
 	@echo "make api-dev       run the api in watch mode (loads api-service/.env)"
 	@echo "make worker-dev    run the worker in watch mode (loads worker-service/.env)"
+	@echo "make fe-dev        run the frontend on http://localhost:3010"
 
 install:
 	npm install
@@ -91,3 +92,6 @@ api-dev:
 
 worker-dev:
 	cd worker-service && set -a && . ./.env && set +a && npm run dev
+
+fe-dev:
+	npm run dev -w frontend
