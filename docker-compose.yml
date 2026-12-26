@@ -1,4 +1,9 @@
 name: mini-messaging-platform
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql://messaging:messaging@postgres:5432/messaging?schema=public
+  RABBITMQ_URL: amqp://messaging:messaging@rabbitmq:5672
+
 services:
   postgres:
     image: postgres:16-alpine
@@ -15,6 +20,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
   rabbitmq:
     image: rabbitmq:3.13-management-alpine
     environment:
@@ -30,6 +36,74 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+
+  migrate:
+    build:
+      context: .
+      dockerfile: api-service/Dockerfile
+    image: mini-messaging-platform/api-service
+    working_dir: /app/database
+    command: ['/app/node_modules/.bin/prisma', 'migrate', 'deploy']
+    environment: *backend-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api-service:
+    build:
+      context: .
+      dockerfile: api-service/Dockerfile
+    image: mini-messaging-platform/api-service
+    restart: unless-stopped
+    environment:
+      <<: *backend-env
+      PORT: 3011
+      CORS_ORIGINS: http://localhost:${FRONTEND_HOST_PORT:-3010}
+    ports:
+      - '${API_HOST_PORT:-3011}:3011'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3011/health']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  worker-service:
+    build:
+      context: .
+      dockerfile: worker-service/Dockerfile
+    image: mini-messaging-platform/worker-service
+    restart: unless-stopped
+    environment:
+      <<: *backend-env
+      WORKER_PREFETCH: 5
+      DELIVERY_MIN_DELAY_MS: 2000
+      DELIVERY_MAX_DELAY_MS: 5000
+      DELIVERY_FAILURE_RATE: ${DELIVERY_FAILURE_RATE:-0.2}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:${API_HOST_PORT:-3011}
+    image: mini-messaging-platform/frontend
+    restart: unless-stopped
+    ports:
+      - '${FRONTEND_HOST_PORT:-3010}:3010'
+    depends_on:
+      api-service:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   rabbitmq_data:

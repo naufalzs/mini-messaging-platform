@@ -1,4 +1,4 @@
-.PHONY: help install build typecheck lint format format-check check clean up down reset ps logs db-generate db-migrate db-migrate-create db-deploy db-status db-studio db-format api-dev worker-dev fe-dev
+.PHONY: help install build typecheck lint format format-check check clean up down reset ps logs db-generate db-migrate db-migrate-create db-deploy db-status db-studio db-format api-dev worker-dev fe-dev stack stack-down
 
 help:
 	@echo "make install       install all workspace dependencies"
@@ -24,6 +24,8 @@ help:
 	@echo "make api-dev       run the api in watch mode (loads api-service/.env)"
 	@echo "make worker-dev    run the worker in watch mode (loads worker-service/.env)"
 	@echo "make fe-dev        run the frontend on http://localhost:3010"
+	@echo "make stack         build and start the whole stack in docker (ui :3010, api :3011)"
+	@echo "make stack-down    stop the docker stack, keep data"
 
 install:
 	npm install
@@ -95,3 +97,9 @@ worker-dev:
 
 fe-dev:
 	npm run dev -w frontend
+
+stack:
+	docker compose up -d --build --wait
+
+stack-down:
+	docker compose down
