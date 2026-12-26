@@ -1,0 +1,24 @@
+{
+  "name": "mini-messaging-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mini messaging platform: async delivery over RabbitMQ with real-time status updates",
+  "workspaces": [],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^16.5.0",
+    "prettier": "^3.10.3",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}
