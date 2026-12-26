@@ -3,7 +3,7 @@ import { TOPOLOGY, type SendMessageJob } from '@messaging/shared';
 import type { ChannelWrapper } from 'amqp-connection-manager';
 import type { ConfirmChannel } from 'amqplib';
 import { API_CONFIG, type ApiConfig } from '../config/api-config';
-import { RabbitMQService } from '../rabbitmq/rabbitmq.service';
+import { RabbitMQService } from '../infrastructure/rabbitmq.service';
 
 @Injectable()
 export class MessageJobPublisher implements BeforeApplicationShutdown {

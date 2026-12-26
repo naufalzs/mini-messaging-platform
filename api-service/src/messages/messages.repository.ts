@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '../infrastructure/prisma.service';
 import type { FailureReason, SendMessageRequest } from '@messaging/shared';
 import type { Message } from '@messaging/database';
 

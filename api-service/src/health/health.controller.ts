@@ -5,8 +5,8 @@ import {
   HealthIndicatorService,
   PrismaHealthIndicator,
 } from '@nestjs/terminus';
-import { PrismaService } from '../prisma/prisma.service';
-import { RabbitMQService } from '../rabbitmq/rabbitmq.service';
+import { PrismaService } from '../infrastructure/prisma.service';
+import { RabbitMQService } from '../infrastructure/rabbitmq.service';
 
 @Controller('health')
 export class HealthController {

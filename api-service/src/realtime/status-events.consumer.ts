@@ -2,7 +2,7 @@ import { BeforeApplicationShutdown, Injectable, Logger } from '@nestjs/common';
 import { MessageStatusEventSchema, parseJson, TOPOLOGY } from '@messaging/shared';
 import type { ChannelWrapper } from 'amqp-connection-manager';
 import type { ConfirmChannel, ConsumeMessage } from 'amqplib';
-import { RabbitMQService } from '../rabbitmq/rabbitmq.service';
+import { RabbitMQService } from '../infrastructure/rabbitmq.service';
 import { EventsGateway } from './events.gateway';
 
 @Injectable()
