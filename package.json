@@ -4,7 +4,8 @@
   "private": true,
   "description": "Mini messaging platform: async delivery over RabbitMQ with real-time status updates",
   "workspaces": [
-    "shared"
+    "shared",
+    "database"
   ],
   "engines": {
     "node": ">=22"

@@ -1,4 +1,4 @@
-.PHONY: help install build typecheck lint format format-check check clean up down reset ps logs
+.PHONY: help install build typecheck lint format format-check check clean up down reset ps logs db-generate db-migrate db-migrate-create db-deploy db-status db-studio db-format
 
 help:
 	@echo "make install       install all workspace dependencies"
@@ -14,6 +14,13 @@ help:
 	@echo "make reset         stop containers and delete volumes"
 	@echo "make ps            show container status"
 	@echo "make logs          follow container logs"
+	@echo "make db-generate   generate the prisma client from schema.prisma"
+	@echo "make db-migrate    create (if schema changed) and apply migrations, dev only"
+	@echo "make db-migrate-create name=xyz  create a migration without applying it"
+	@echo "make db-deploy     apply existing migrations (docker/ci)"
+	@echo "make db-status     show migration status"
+	@echo "make db-studio     open prisma studio"
+	@echo "make db-format     format schema.prisma"
 
 install:
 	npm install
@@ -52,3 +59,27 @@ ps:
 
 logs:
 	docker compose logs -f
+
+DB = npx -w @messaging/database prisma
+
+db-generate:
+	$(DB) generate
+
+db-migrate:
+	$(DB) migrate dev
+
+db-migrate-create:
+	@test -n "$(name)" || (echo "usage: make db-migrate-create name=add_receiver_index" && exit 1)
+	$(DB) migrate dev --create-only --name $(name)
+
+db-deploy:
+	$(DB) migrate deploy
+
+db-status:
+	$(DB) migrate status
+
+db-studio:
+	$(DB) studio
+
+db-format:
+	$(DB) format

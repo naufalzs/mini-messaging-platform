@@ -1,0 +1,36 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "linux-musl-arm64-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MessageStatus {
+  queued
+  processing
+  sent
+  failed
+}
+
+enum FailureReason {
+  carrier_timeout
+  recipient_unreachable
+  invalid_number
+  queue_unavailable
+}
+
+model Message {
+  id            String         @id @default(uuid()) @db.Uuid
+  sender        String         @db.VarChar(15)
+  receiver      String         @db.VarChar(15)
+  message       String
+  status        MessageStatus  @default(queued)
+  failureReason FailureReason? @map("failure_reason")
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("messages")
+}
