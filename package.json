@@ -6,7 +6,8 @@
   "workspaces": [
     "shared",
     "database",
-    "api-service"
+    "api-service",
+    "worker-service"
   ],
   "engines": {
     "node": ">=22"

@@ -1,4 +1,4 @@
-.PHONY: help install build typecheck lint format format-check check clean up down reset ps logs db-generate db-migrate db-migrate-create db-deploy db-status db-studio db-format api-dev
+.PHONY: help install build typecheck lint format format-check check clean up down reset ps logs db-generate db-migrate db-migrate-create db-deploy db-status db-studio db-format api-dev worker-dev
 
 help:
 	@echo "make install       install all workspace dependencies"
@@ -21,6 +21,8 @@ help:
 	@echo "make db-status     show migration status"
 	@echo "make db-studio     open prisma studio"
 	@echo "make db-format     format schema.prisma"
+	@echo "make api-dev       run the api in watch mode (loads api-service/.env)"
+	@echo "make worker-dev    run the worker in watch mode (loads worker-service/.env)"
 
 install:
 	npm install
@@ -86,3 +88,6 @@ db-format:
 
 api-dev:
 	cd api-service && set -a && . ./.env && set +a && npm run dev
+
+worker-dev:
+	cd worker-service && set -a && . ./.env && set +a && npm run dev
