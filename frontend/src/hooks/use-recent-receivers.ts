@@ -43,8 +43,10 @@ export function useRecentReceivers() {
         lastUsedAt: new Date().toISOString(),
         preview: preview ?? existing?.preview ?? null,
       };
-      const rest = current.filter((item) => item.receiver !== receiver);
-      setRaw(JSON.stringify([next, ...rest].slice(0, LIMIT)));
+      const updated = existing
+        ? current.map((item) => (item.receiver === receiver ? next : item))
+        : [next, ...current];
+      setRaw(JSON.stringify(updated.slice(0, LIMIT)));
     },
     [setRaw],
   );

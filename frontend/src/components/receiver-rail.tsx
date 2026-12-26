@@ -1,14 +1,14 @@
 'use client';
 
 import { PHONE_HINT, PHONE_PATTERN } from '@messaging/shared';
-import { PlusIcon } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { PlusIcon, SearchIcon } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { RecentReceiver } from '@/hooks/use-recent-receivers';
 import { formatShortTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { ReceiverCombobox } from './receiver-combobox';
 
 interface ReceiverRailProps {
   receivers: RecentReceiver[];
@@ -21,9 +21,7 @@ export function ReceiverRail({ receivers, selected, onSelect, onNewMessage }: Re
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  function handleOpen(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const receiver = draft.trim();
+  function open(receiver: string) {
     if (!PHONE_PATTERN.test(receiver)) {
       setError(PHONE_HINT);
       return;
@@ -40,26 +38,31 @@ export function ReceiverRail({ receivers, selected, onSelect, onNewMessage }: Re
           <PlusIcon aria-hidden />
           New message
         </Button>
-        <form onSubmit={handleOpen} noValidate>
+        <div>
           <label htmlFor="open-receiver" className="sr-only">
             Open a receiver number
           </label>
-          <Input
+          <ReceiverCombobox
             id="open-receiver"
-            inputMode="numeric"
-            placeholder="Open a receiver number"
             value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            aria-invalid={Boolean(error)}
-            aria-describedby={error ? 'open-receiver-error' : undefined}
-            className="h-10 tabular"
+            onChange={(value) => {
+              setDraft(value);
+              setError(null);
+            }}
+            onPick={open}
+            receivers={receivers}
+            invalid={Boolean(error)}
+            describedBy={error ? 'open-receiver-error' : undefined}
+            placeholder="Open a receiver number"
+            addLabel="Open number"
+            icon={<SearchIcon aria-hidden />}
           />
           {error ? (
             <p id="open-receiver-error" className="mt-1.5 text-xs text-status-failed-note">
               {error}
             </p>
           ) : null}
-        </form>
+        </div>
       </div>
       <p className="px-4 pt-4 pb-2 text-xs font-medium text-muted-foreground">
         Receivers you&apos;ve used

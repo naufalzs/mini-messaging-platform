@@ -1,14 +1,8 @@
 'use client';
 
-import { PHONE_HINT } from '@messaging/shared';
-import { useState } from 'react';
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandItem,
-  CommandList,
-} from '@/components/ui/command';
+import { PlusIcon } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import type { RecentReceiver } from '@/hooks/use-recent-receivers';
@@ -21,6 +15,10 @@ interface ReceiverComboboxProps {
   receivers: RecentReceiver[];
   invalid: boolean;
   describedBy?: string;
+  placeholder?: string;
+  addLabel?: string;
+  icon?: ReactNode;
+  onPick?: (receiver: string) => void;
 }
 
 function Highlighted({ value, prefix }: { value: string; prefix: string }) {
@@ -40,41 +38,60 @@ export function ReceiverCombobox({
   receivers,
   invalid,
   describedBy,
+  placeholder = '081234567890',
+  addLabel = 'Add new number',
+  icon,
+  onPick,
 }: ReceiverComboboxProps) {
   const [open, setOpen] = useState(false);
   const typed = value.trim();
   const matches = receivers.filter((item) => item.receiver.startsWith(typed));
+  const canAdd = typed !== '' && !receivers.some((item) => item.receiver === typed);
+  const showList = open && (canAdd || matches.length > 0);
+
+  function pick(receiver: string) {
+    if (onPick) onPick(receiver);
+    else onChange(receiver);
+    setOpen(false);
+  }
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={showList} onOpenChange={setOpen}>
       <Command shouldFilter={false} className="overflow-visible bg-transparent">
         <PopoverAnchor asChild>
-          <Input
-            id={id}
-            inputMode="numeric"
-            autoComplete="off"
-            placeholder="081234567890"
-            value={value}
-            role="combobox"
-            aria-expanded={open}
-            aria-controls={`${id}-list`}
-            aria-invalid={invalid}
-            aria-describedby={describedBy}
-            onChange={(event) => {
-              onChange(event.target.value);
-              setOpen(true);
-            }}
-            onFocus={() => setOpen(true)}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape' && open) {
-                event.preventDefault();
-                event.stopPropagation();
-                setOpen(false);
-              }
-              if (event.key === 'ArrowDown' && !open) setOpen(true);
-            }}
-            className="h-10 tabular"
-          />
+          <div className="relative">
+            {icon ? (
+              <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground [&_svg]:size-4">
+                {icon}
+              </span>
+            ) : null}
+            <Input
+              id={id}
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder={placeholder}
+              value={value}
+              role="combobox"
+              aria-expanded={showList}
+              aria-controls={`${id}-list`}
+              aria-invalid={invalid}
+              aria-describedby={describedBy}
+              onChange={(event) => {
+                onChange(event.target.value);
+                setOpen(true);
+              }}
+              onFocus={() => setOpen(true)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape' && open) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setOpen(false);
+                }
+                if (event.key === 'ArrowDown' && !open) setOpen(true);
+              }}
+              className={icon ? 'h-10 pl-9 tabular' : 'h-10 tabular'}
+            />
+          </div>
         </PopoverAnchor>
         <PopoverContent
           align="start"
@@ -91,19 +108,23 @@ export function ReceiverCombobox({
           className="w-(--radix-popover-trigger-width) rounded-xl p-0 shadow-[0_12px_32px_-8px_rgb(15_23_42/0.25)]"
         >
           <CommandList id={`${id}-list`}>
-            <CommandEmpty className="px-3 py-3 text-sm text-muted-foreground">
-              No receivers you&apos;ve used match.
-            </CommandEmpty>
+            {canAdd ? (
+              <CommandGroup>
+                <CommandItem value={`add:${typed}`} onSelect={() => pick(typed)}>
+                  <PlusIcon aria-hidden />
+                  <span>
+                    {addLabel} <span className="font-semibold tabular">{typed}</span>
+                  </span>
+                </CommandItem>
+              </CommandGroup>
+            ) : null}
             {matches.length > 0 ? (
               <CommandGroup heading="Receivers you've used">
                 {matches.map((item) => (
                   <CommandItem
                     key={item.receiver}
                     value={item.receiver}
-                    onSelect={(picked) => {
-                      onChange(picked);
-                      setOpen(false);
-                    }}
+                    onSelect={pick}
                     className="justify-between"
                   >
                     <span className="tabular">
@@ -117,9 +138,6 @@ export function ReceiverCombobox({
               </CommandGroup>
             ) : null}
           </CommandList>
-          <p className="border-t px-3 py-2 text-xs text-muted-foreground">
-            Or keep typing a new number: {PHONE_HINT}
-          </p>
         </PopoverContent>
       </Command>
     </Popover>
