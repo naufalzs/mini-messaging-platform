@@ -1,1 +1,134 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-status-queued-bg: var(--status-queued-bg);
+  --color-status-queued-fg: var(--status-queued-fg);
+  --color-status-queued-ring: var(--status-queued-ring);
+  --color-status-queued-dot: var(--status-queued-dot);
+  --color-status-processing-bg: var(--status-processing-bg);
+  --color-status-processing-fg: var(--status-processing-fg);
+  --color-status-processing-ring: var(--status-processing-ring);
+  --color-status-processing-dot: var(--status-processing-dot);
+  --color-status-sent-bg: var(--status-sent-bg);
+  --color-status-sent-fg: var(--status-sent-fg);
+  --color-status-sent-ring: var(--status-sent-ring);
+  --color-status-sent-dot: var(--status-sent-dot);
+  --color-status-failed-bg: var(--status-failed-bg);
+  --color-status-failed-fg: var(--status-failed-fg);
+  --color-status-failed-ring: var(--status-failed-ring);
+  --color-status-failed-dot: var(--status-failed-dot);
+  --color-status-failed-note: var(--status-failed-note);
+}
+
+:root {
+  --radius: 0.5rem;
+  --background: oklch(98.4% 0.003 247.858);
+  --foreground: oklch(20.8% 0.042 265.755);
+  --card: #ffffff;
+  --card-foreground: oklch(20.8% 0.042 265.755);
+  --popover: #ffffff;
+  --popover-foreground: oklch(20.8% 0.042 265.755);
+  --primary: oklch(50% 0.134 242.749);
+  --primary-hover: oklch(44.3% 0.11 240.79);
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: oklch(20.8% 0.042 265.755);
+  --muted: oklch(96.8% 0.007 247.896);
+  --muted-foreground: oklch(44.6% 0.043 257.281);
+  --subtle-foreground: oklch(55.4% 0.046 257.417);
+  --accent: oklch(97.7% 0.013 236.62);
+  --accent-foreground: oklch(39.1% 0.09 240.876);
+  --destructive: oklch(58.6% 0.253 17.585);
+  --border: oklch(92.9% 0.013 255.508);
+  --input: oklch(86.9% 0.022 252.894);
+  --ring: oklch(90.1% 0.058 230.902);
+
+  --status-queued-bg: oklch(96.8% 0.007 247.896);
+  --status-queued-fg: oklch(37.2% 0.044 257.287);
+  --status-queued-ring: oklch(86.9% 0.022 252.894);
+  --status-queued-dot: oklch(70.4% 0.04 256.788);
+  --status-processing-bg: oklch(98.7% 0.022 95.277);
+  --status-processing-fg: oklch(47.3% 0.137 46.201);
+  --status-processing-ring: oklch(87.9% 0.169 91.605);
+  --status-processing-dot: oklch(76.9% 0.188 70.08);
+  --status-sent-bg: oklch(97.9% 0.021 166.113);
+  --status-sent-fg: oklch(43.2% 0.095 166.913);
+  --status-sent-ring: oklch(84.5% 0.143 164.978);
+  --status-sent-dot: oklch(69.6% 0.17 162.48);
+  --status-failed-bg: oklch(96.9% 0.015 12.422);
+  --status-failed-fg: oklch(45.5% 0.188 13.697);
+  --status-failed-ring: oklch(81% 0.117 11.638);
+  --status-failed-dot: oklch(64.5% 0.246 16.439);
+  --status-failed-note: oklch(51.4% 0.222 16.935);
+
+  caret-color: var(--primary);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  ::selection {
+    background: var(--ring);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline-color: var(--ring);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes row-flash {
+  from {
+    background-color: var(--status-sent-bg);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+@utility animate-row-flash {
+  animation: row-flash 1s ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
