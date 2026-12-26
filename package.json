@@ -5,7 +5,8 @@
   "description": "Mini messaging platform: async delivery over RabbitMQ with real-time status updates",
   "workspaces": [
     "shared",
-    "database"
+    "database",
+    "api-service"
   ],
   "engines": {
     "node": ">=22"
@@ -25,5 +26,10 @@
     "prettier": "^3.10.3",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.77.0"
+  },
+  "allowScripts": {
+    "prisma@6.19.3": true,
+    "@prisma/client@6.19.3": true,
+    "@prisma/engines@6.19.3": true
   }
 }

@@ -1,4 +1,4 @@
-.PHONY: help install build typecheck lint format format-check check clean up down reset ps logs db-generate db-migrate db-migrate-create db-deploy db-status db-studio db-format
+.PHONY: help install build typecheck lint format format-check check clean up down reset ps logs db-generate db-migrate db-migrate-create db-deploy db-status db-studio db-format api-dev
 
 help:
 	@echo "make install       install all workspace dependencies"
@@ -83,3 +83,6 @@ db-studio:
 
 db-format:
 	$(DB) format
+
+api-dev:
+	cd api-service && set -a && . ./.env && set +a && npm run dev
