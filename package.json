@@ -3,14 +3,18 @@
   "version": "1.0.0",
   "private": true,
   "description": "Mini messaging platform: async delivery over RabbitMQ with real-time status updates",
-  "workspaces": [],
+  "workspaces": [
+    "shared"
+  ],
   "engines": {
     "node": ">=22"
   },
   "scripts": {
+    "build": "npm run build --workspaces --if-present",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
