@@ -8,7 +8,7 @@ import {
   type MessageDto,
 } from '@messaging/shared';
 import { Loader2Icon } from 'lucide-react';
-import { useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -61,6 +61,7 @@ function NewMessageForm({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitError, setSubmitError] = useState<string[] | null>(null);
   const [sending, setSending] = useState(false);
+  const attempt = useRef<{ fingerprint: string; key: string } | null>(null);
 
   async function submit() {
     const input = { sender: sender.trim(), receiver: receiver.trim(), message: message.trim() };
@@ -73,9 +74,14 @@ function NewMessageForm({
     setSubmitError(null);
     if (Object.keys(next).length > 0) return;
 
+    const fingerprint = JSON.stringify(input);
+    if (attempt.current?.fingerprint !== fingerprint) {
+      attempt.current = { fingerprint, key: crypto.randomUUID() };
+    }
+
     setSending(true);
     try {
-      onSent(await sendMessage(input));
+      onSent(await sendMessage(input, attempt.current.key));
     } catch (cause) {
       setSubmitError(errorMessages(cause));
     } finally {

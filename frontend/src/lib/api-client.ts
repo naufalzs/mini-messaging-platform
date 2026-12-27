@@ -1,4 +1,9 @@
-import type { ApiErrorBody, MessageDto, SendMessageRequest } from '@messaging/shared';
+import {
+  IDEMPOTENCY_KEY_HEADER,
+  type ApiErrorBody,
+  type MessageDto,
+  type SendMessageRequest,
+} from '@messaging/shared';
 import axios, { isAxiosError } from 'axios';
 import { API_URL } from './config';
 
@@ -8,8 +13,13 @@ const http = axios.create({
   timeout: 10_000,
 });
 
-export async function sendMessage(input: SendMessageRequest): Promise<MessageDto> {
-  const { data } = await http.post<MessageDto>('/messages', input);
+export async function sendMessage(
+  input: SendMessageRequest,
+  idempotencyKey: string,
+): Promise<MessageDto> {
+  const { data } = await http.post<MessageDto>('/messages', input, {
+    headers: { [IDEMPOTENCY_KEY_HEADER]: idempotencyKey },
+  });
   return data;
 }
 

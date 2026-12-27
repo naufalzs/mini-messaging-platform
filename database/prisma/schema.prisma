@@ -23,14 +23,26 @@ enum FailureReason {
 }
 
 model Message {
-  id            String         @id @default(uuid()) @db.Uuid
-  sender        String         @db.VarChar(15)
-  receiver      String         @db.VarChar(15)
+  id            String          @id @default(uuid()) @db.Uuid
+  sender        String          @db.VarChar(15)
+  receiver      String          @db.VarChar(15)
   message       String
-  status        MessageStatus  @default(queued)
-  failureReason FailureReason? @map("failure_reason")
-  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  status        MessageStatus   @default(queued)
+  failureReason FailureReason?  @map("failure_reason")
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  idempotency   IdempotencyKey?
 
   @@map("messages")
+}
+
+model IdempotencyKey {
+  key         String   @id @db.VarChar(255)
+  requestHash String   @map("request_hash") @db.Char(64)
+  messageId   String   @unique @map("message_id") @db.Uuid
+  message     Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@map("idempotency_keys")
 }

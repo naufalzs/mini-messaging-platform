@@ -6,6 +6,10 @@ export const PHONE_HINT = 'digits only, starting with 0, 8–15 characters (e.g.
 export const SAME_NUMBER_HINT = 'receiver must be different from sender';
 export const MESSAGE_MAX_LENGTH = 4096;
 
+export const IDEMPOTENCY_KEY_HEADER = 'idempotency-key';
+export const IDEMPOTENT_REPLAY_HEADER = 'idempotent-replayed';
+export const IDEMPOTENCY_KEY_PATTERN = /^[\x21-\x7e]{1,255}$/;
+
 export function isValidPhone(value: unknown): value is string {
   return typeof value === 'string' && PHONE_PATTERN.test(value);
 }

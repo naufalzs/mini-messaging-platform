@@ -6,6 +6,7 @@ export interface ApiConfig {
   rabbitmqUrl: string;
   corsOrigins: string[];
   publishTimeoutMs: number;
+  idempotencyKeyTtlHours: number;
 }
 
 function required(env: NodeJS.ProcessEnv, key: string): string {
@@ -38,5 +39,6 @@ export function loadApiConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
       .map((origin) => origin.trim())
       .filter(Boolean),
     publishTimeoutMs: positiveInt(env, 'PUBLISH_TIMEOUT_MS', 5000),
+    idempotencyKeyTtlHours: positiveInt(env, 'IDEMPOTENCY_KEY_TTL_HOURS', 24),
   };
 }
