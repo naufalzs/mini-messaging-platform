@@ -20,6 +20,7 @@ enum FailureReason {
   recipient_unreachable
   invalid_number
   queue_unavailable
+  processing_error
 }
 
 model Message {

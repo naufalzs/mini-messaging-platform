@@ -10,6 +10,20 @@ export const TOPOLOGY = {
       durable: true,
     },
   },
+  retryQueue: {
+    name: 'messages.send.retry',
+    options: {
+      durable: true,
+      deadLetterExchange: '',
+      deadLetterRoutingKey: 'messages.send',
+    },
+  },
+  deadLetterQueue: {
+    name: 'messages.send.dead',
+    options: {
+      durable: true,
+    },
+  },
   statusExchange: {
     name: 'message.status',
     type: 'fanout',
@@ -18,6 +32,9 @@ export const TOPOLOGY = {
     },
   },
 } as const;
+
+export const ATTEMPT_HEADER = 'x-attempt';
+export const DEAD_LETTER_REASON_HEADER = 'x-dead-letter-reason';
 
 // RABBIT MQ Message Schemas
 export const SendMessageJobSchema = z.object({

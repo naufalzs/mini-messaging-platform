@@ -11,8 +11,15 @@ export const DELIVERY_FAILURES = [
   'invalid_number',
 ] as const satisfies readonly FailureReason[];
 
-export type DeliveryOutcome =
-  { status: 'sent' } | { status: 'failed'; reason: (typeof DELIVERY_FAILURES)[number] };
+export type DeliveryFailure = (typeof DELIVERY_FAILURES)[number];
+
+export type DeliveryOutcome = { status: 'sent' } | { status: 'failed'; reason: DeliveryFailure };
+
+export const RETRYABLE: Record<DeliveryFailure, boolean> = {
+  carrier_timeout: true,
+  recipient_unreachable: true,
+  invalid_number: false,
+};
 
 @Injectable()
 export class DeliverySimulator {

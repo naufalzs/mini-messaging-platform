@@ -71,8 +71,10 @@ Two more commands worth knowing: `make check` runs formatting, linting and type 
 2. The API drops a small job onto a RabbitMQ queue called `messages.send`. The job only holds the message's id.
 3. The worker picks the job up and marks the message as `processing`. If the same job somehow arrives twice, the second copy notices the message is already taken and does nothing.
 4. The worker "delivers" the message: it waits 2 to 5 seconds, then decides whether it went through. About 1 in 5 fail, with a reason like _carrier timeout_, _recipient unreachable_ or _invalid number_.
-5. Every time the status changes, the worker announces it on a RabbitMQ exchange called `message.status`.
-6. The API hears that announcement and passes it to every browser that's looking at that receiver, over a WebSocket. That's the moment the badge on your screen changes.
+5. A carrier timeout or an unreachable recipient might work next time, so the worker tries again: it parks the job in `messages.send.retry` for 5 seconds, and RabbitMQ then puts it back on `messages.send`. A message gets 3 tries in total. While it's waiting, it stays `processing` and shows the reason from the last try. An invalid number fails straight away, since trying again won't fix it.
+6. If all 3 tries fail, the message is marked `failed`, and its job is moved to a dead-letter queue, `messages.send.dead`, so you can see in RabbitMQ exactly which messages gave up and why. Jobs the worker can't read, or that keep hitting an unexpected error, end up there too. A database outage is different: those tries don't count, so the job keeps waiting 5 seconds at a time until Postgres is back, and then carries on as normal.
+7. Every time the status changes, the worker announces it on a RabbitMQ exchange called `message.status`.
+8. The API hears that announcement and passes it to every browser that's looking at that receiver, over a WebSocket. That's the moment the badge on your screen changes.
 
 The API itself is small:
 
@@ -84,18 +86,18 @@ The API itself is small:
 
 Messages live in one Postgres table, `messages`:
 
-| Column           | Type                                                                              | What it holds                                      |
-| ---------------- | --------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `id`             | UUID                                                                              | The message id, also what goes on the queue        |
-| `sender`         | text, up to 15 chars                                                              | The number it's sent from                          |
-| `receiver`       | text, up to 15 chars                                                              | The number it's sent to                            |
-| `message`        | text                                                                              | The message itself                                 |
-| `status`         | `queued`, `processing`, `sent`, `failed`                                          | Where the message is right now, starts as `queued` |
-| `failure_reason` | `carrier_timeout`, `recipient_unreachable`, `invalid_number`, `queue_unavailable` | Why it failed; empty unless the status is `failed` |
-| `created_at`     | timestamp                                                                         | When you sent it                                   |
-| `updated_at`     | timestamp                                                                         | When the status last changed                       |
+| Column           | Type                                                                                                  | What it holds                                                                           |
+| ---------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `id`             | UUID                                                                                                  | The message id, also what goes on the queue                                             |
+| `sender`         | text, up to 15 chars                                                                                  | The number it's sent from                                                               |
+| `receiver`       | text, up to 15 chars                                                                                  | The number it's sent to                                                                 |
+| `message`        | text                                                                                                  | The message itself                                                                      |
+| `status`         | `queued`, `processing`, `sent`, `failed`                                                              | Where the message is right now, starts as `queued`                                      |
+| `failure_reason` | `carrier_timeout`, `recipient_unreachable`, `invalid_number`, `queue_unavailable`, `processing_error` | Why it failed; while a message is waiting for another try, the reason from the last try |
+| `created_at`     | timestamp                                                                                             | When you sent it                                                                        |
+| `updated_at`     | timestamp                                                                                             | When the status last changed                                                            |
 
-A message only moves forward: `queued → processing → sent` or `failed`. The first three failure reasons come from the simulated delivery; `queue_unavailable` means RabbitMQ was down when you hit send.
+A message only moves forward: `queued → processing → sent` or `failed`. The first three failure reasons come from the simulated delivery; `queue_unavailable` means RabbitMQ was down when you hit send, and `processing_error` means the worker kept running into an unexpected error until it ran out of tries.
 
 A second, small table, `idempotency_keys`, remembers the keys from the `Idempotency-Key` header: the key, a fingerprint (SHA-256) of the request it came with, and the message it created. Keys are deleted after 24 hours, which you can change with `IDEMPOTENCY_KEY_TTL_HOURS`.
 
@@ -140,7 +142,7 @@ A second, small table, `idempotency_keys`, remembers the keys from the `Idempote
 
 ## What I left out, and the trade-offs
 
-- **Failed messages aren't retried, and there's no dead-letter queue.** Once a message fails, that's final. If the worker hits an unexpected error while handling a job (the database dropping out, for example), the job is thrown away and the message can get stuck on `processing`.
+- **Retries are simple.** Every retry waits the same 5 seconds; there's no growing delay between tries. Nothing reads the dead-letter queue yet either, so replaying a message from it is a manual job in the RabbitMQ dashboard.
 - **No outbox.** The API saves the message and then puts the job on the queue in the same request. If RabbitMQ happens to be down at that moment, the message is marked `failed` with the reason `queue_unavailable` and you get a 503. So nothing disappears silently, but the message also won't be sent once RabbitMQ is back. An outbox table would solve that.
 - **No automated tests yet.** I tested by hand: the curl calls above, the dashboard, and stopping and restarting services to see what happens. The delivery simulator is written so its randomness can be swapped out in tests, but the tests themselves aren't there.
 - No paging through old messages; a list shows up to 200.
@@ -149,5 +151,4 @@ A second, small table, `idempotency_keys`, remembers the keys from the `Idempote
 
 ## What I'd do next
 
-1. **Retries and a dead-letter queue.** Failures like a carrier timeout get retried a few times with a delay, and messages that still fail end up in a separate queue where you can see them, instead of being dropped.
-2. **An outbox.** The message and its job get saved together in the database, and a small background process puts jobs on the queue. If RabbitMQ is down, messages wait and go out once it's back, instead of failing straight away.
+1. **An outbox.** The message and its job get saved together in the database, and a small background process puts jobs on the queue. If RabbitMQ is down, messages wait and go out once it's back, instead of failing straight away.

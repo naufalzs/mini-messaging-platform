@@ -7,6 +7,8 @@ export interface WorkerConfig {
   minDelayMs: number;
   maxDelayMs: number;
   failureRate: number;
+  maxAttempts: number;
+  retryDelayMs: number;
 }
 
 function required(env: NodeJS.ProcessEnv, key: string): string {
@@ -49,6 +51,8 @@ export function loadWorkerConfig(env: NodeJS.ProcessEnv = process.env): WorkerCo
     minDelayMs: positiveInt(env, 'DELIVERY_MIN_DELAY_MS', 2000),
     maxDelayMs: positiveInt(env, 'DELIVERY_MAX_DELAY_MS', 5000),
     failureRate: rate(env, 'DELIVERY_FAILURE_RATE', 0.2),
+    maxAttempts: positiveInt(env, 'MAX_DELIVERY_ATTEMPTS', 3),
+    retryDelayMs: positiveInt(env, 'RETRY_DELAY_MS', 5000),
   };
   if (config.minDelayMs > config.maxDelayMs) {
     throw new Error('DELIVERY_MIN_DELAY_MS must not exceed DELIVERY_MAX_DELAY_MS');

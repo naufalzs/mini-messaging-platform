@@ -45,8 +45,15 @@ export function StatusBadge({ status, failureReason }: StatusBadgeProps) {
         {style.label}
       </Badge>
       {failureReason ? (
-        <span className="text-xs font-medium text-status-failed-note">
-          {failureReasonLabel(failureReason)}
+        <span
+          className={cn(
+            'text-xs font-medium',
+            status === 'processing' ? 'text-status-processing-fg' : 'text-status-failed-note',
+          )}
+        >
+          {status === 'processing'
+            ? `Retrying after ${failureReasonLabel(failureReason).toLowerCase()}`
+            : failureReasonLabel(failureReason)}
         </span>
       ) : null}
     </div>
